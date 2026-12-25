@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   parseLine,
+  parseTab,
   parseTabToInstrumentLines,
+  stepAt,
   toPlayableSymbols,
 } from "./tabParsing";
 
@@ -165,5 +167,41 @@ describe("integration: full tab parsing", () => {
     expect(s.hits).toEqual([3, 7]);
     expect(b.hits).toEqual([0, 6, 12]);
     expect(t1.hits).toEqual([2]);
+  });
+});
+
+describe("parseTab", () => {
+  it("finds the column of every step, skipping bar separators", () => {
+    const { tracks } = parseTab(" S|-o|x-||");
+    expect(tracks).toEqual([
+      {
+        drum: "S",
+        lineIndex: 0,
+        steps: [
+          { isHit: false, column: 3 },
+          { isHit: true, column: 4 },
+          { isHit: true, column: 6 },
+          { isHit: false, column: 7 },
+        ],
+      },
+    ]);
+  });
+
+  it("accepts any capitalisation, and BD for bass drum", () => {
+    const { tracks, problems } = parseTab("hh|x\nBd|o\nt3|x");
+    expect(tracks.map((track) => track.drum)).toEqual(["HH", "B", "T3"]);
+    expect(problems).toEqual([]);
+  });
+
+  it("reports drums it doesn't know, but not lines of plain text", () => {
+    const { tracks, problems } = parseTab("HH|x-\nCR|x-\n   1 + 2 +\n\nS|o-");
+    expect(tracks.map((track) => track.lineIndex)).toEqual([0, 4]);
+    expect(problems).toEqual([{ lineIndex: 1, instrument: "CR" }]);
+  });
+
+  it("loops each track at its own length", () => {
+    const [track] = parseTab("HH|x--").tracks;
+    const hits = [0, 1, 2, 3, 4, 5, 6].filter((i) => stepAt(track!, i).isHit);
+    expect(hits).toEqual([0, 3, 6]);
   });
 });

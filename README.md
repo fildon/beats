@@ -1,13 +1,15 @@
 # Beats
 
-Drum tab to synthesizer.
+Type a drum tab and hear it played. Edit it while it loops.
 
 Deployed at [rupertmckay.com](https://rupertmckay.com/beats/)
 
-## Local Development
+## Development
 
-Audio is driven by local mp3 files.
+```sh
+pnpm install
+pnpm dev
+pnpm test
+```
 
-For local development we must run a webserver to avoid CORS issues. This is resolved by running the provided `startLocal` npm script.
-
-For deployment there is no CORS issue since the files are all served from the same origin.
+The drum sounds are mp3 files in `audio/`. The page fetches them, so it has to be served, as `pnpm dev` does, and can't be opened straight from disk.

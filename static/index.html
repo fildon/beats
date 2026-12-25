@@ -4,104 +4,178 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Beats</title>
-  </head>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      padding: 1rem;
-      width: 100vw;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      & > * + * {
-        margin-block-start: 1rem;
-        max-width: 80ch;
+    <style>
+      * {
+        box-sizing: border-box;
       }
-    }
-    .group {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      padding: 1rem;
-      border: 1px solid black;
-    }
-  </style>
+      body {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 1.5rem 1rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.4;
+        color: #111;
+        background: white;
+      }
+      h1,
+      p,
+      ul {
+        margin: 0;
+      }
+      h1 {
+        line-height: 1.1;
+      }
+      button {
+        height: 3rem;
+        padding: 0 1.25rem;
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        background: white;
+        border: 2px solid #111;
+        border-radius: 4px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 3px solid #2e86ab;
+        outline-offset: 2px;
+      }
+      #editor {
+        --line-height: 1.75rem;
+        --padding: 0.75rem;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid #111;
+        border-radius: 4px;
+        font: 1.25rem / var(--line-height) ui-monospace, Menlo, Consolas, monospace;
+      }
+      #editor:focus-within {
+        outline: 3px solid #2e86ab;
+        outline-offset: 2px;
+      }
+      #drum-tab {
+        position: relative;
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: var(--padding);
+        border: 0;
+        outline: 0;
+        resize: vertical;
+        font: inherit;
+        letter-spacing: 0;
+        tab-size: 1;
+        color: inherit;
+        background: transparent;
+      }
+      #highlights span {
+        position: absolute;
+        top: calc(var(--padding) + var(--line) * var(--line-height));
+        left: calc(var(--padding) + var(--column) * 1ch);
+        width: 1ch;
+        height: var(--line-height);
+      }
+      #highlights .cursor {
+        background: #ddd;
+      }
+      #highlights .cursor.hit {
+        background: #ffb52e;
+      }
+      #highlights .problem {
+        width: calc(var(--length) * 1ch);
+        border-bottom: 3px solid #d1495b;
+      }
+      #problems {
+        padding: 0;
+        list-style: none;
+        color: #b02a3d;
+      }
+      #problems:empty {
+        display: none;
+      }
+      .buttons {
+        display: flex;
+        gap: 1rem;
+      }
+      #button-start-stop {
+        width: 6rem;
+        color: white;
+        background: #111;
+      }
+      .sliders {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 1rem;
+        align-items: center;
+      }
+      .sliders input {
+        width: 100%;
+        margin: 0;
+        accent-color: #111;
+      }
+      #bpm-display {
+        display: inline-block;
+        width: 3ch;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details > * + * {
+        margin-top: 0.75rem;
+      }
+    </style>
+  </head>
   <body>
     <h1>Beats</h1>
-    <textarea
-      id="drum-tab"
-      rows="8"
-      wrap="off"
-      style="max-width: 95vw"
-    ></textarea>
-    <details>
-      <summary>Instructions:</summary>
-      <p>
-        Each line represents one drum loop. Drum loops should start with a drum
-        type followed by `|` and then the rhythm it should play. If a line does
-        not match this format, it is ignored. The rhythm part of the line can be
-        comprised of any symbols, but only `x` and `o` are treated as hits. Each
-        character represents one 16th of a 4/4 measure (one semiquaver).
-      </p>
-    </details>
-    <details>
-      <summary>Available Drums:</summary>
-      <ul>
-        <li>HH (Hihat)</li>
-        <li>S (Snare)</li>
-        <li>B (Bass Drum)</li>
-        <li>T1 (Tom 1)</li>
-        <li>T2 (Tom 2)</li>
-        <li>T3 (Tom 3)</li>
-      </ul>
-    </details>
-    <button id="button-reset">Reset</button>
-    <button id="button-start-stop">Start</button>
-    <div class="group">
-      <span id="bpm-display"></span>
-      <input
-        type="range"
-        id="bpm"
-        name="bpm"
-        list="bpm-markers"
-        min="40"
-        max="200"
-      />
-      <label for="bpm">BPM Slider</label>
-      <datalist id="bpm-markers">
-        <option value="50"></option>
-        <option value="60"></option>
-        <option value="70"></option>
-        <option value="80"></option>
-        <option value="90"></option>
-        <option value="100"></option>
-        <option value="110"></option>
-        <option value="120"></option>
-        <option value="130"></option>
-        <option value="140"></option>
-        <option value="150"></option>
-        <option value="160"></option>
-        <option value="170"></option>
-        <option value="180"></option>
-        <option value="190"></option>
-        <option value="200"></option>
-      </datalist>
+    <p>Type a drum tab and hear it played. Change it while it plays.</p>
+    <div id="editor">
+      <div id="highlights" aria-hidden="true"></div>
+      <textarea
+        id="drum-tab"
+        rows="8"
+        wrap="off"
+        aria-label="Drum tab"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+      ></textarea>
     </div>
-    <div class="group">
-      <input
-        type="range"
-        id="volume"
-        name="volume"
-        min="-30"
-        max="30"
-        value="0"
-      />
+    <ul id="problems" role="status"></ul>
+    <div class="buttons">
+      <button id="button-start-stop">Start</button>
+      <button id="button-reset">Reset</button>
+    </div>
+    <div class="sliders">
+      <label for="bpm">BPM <output id="bpm-display"></output></label>
+      <input type="range" id="bpm" name="bpm" min="40" max="200" />
       <label for="volume">Volume</label>
+      <input type="range" id="volume" name="volume" min="-30" max="30" value="0" />
     </div>
+    <details>
+      <summary>How to write a tab</summary>
+      <p>
+        Each line is one drum's loop: the drum's name, then <code>|</code>, then
+        its rhythm. Every character lasts a 16th note. <code>x</code> and
+        <code>o</code> are hits, and anything else is a rest. Extra
+        <code>|</code> marks are only for show. Lines without a
+        <code>|</code> are ignored.
+      </p>
+      <p>
+        The drums are <code>HH</code> (hi-hat), <code>S</code> (snare),
+        <code>B</code> (bass drum) and <code>T1</code>, <code>T2</code>,
+        <code>T3</code> (toms).
+      </p>
+      <p>To share a beat, copy the page's address.</p>
+    </details>
     <p>Source code on <a href="https://github.com/fildon/beats/">GitHub</a></p>
+    <script src="index.js"></script>
   </body>
-  <script type="text/javascript" src="index.js"></script>
 </html>
